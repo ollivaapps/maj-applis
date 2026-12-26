@@ -8,7 +8,7 @@ const P='ol:',S=(()=>{try{localStorage.setItem('__t','1');localStorage.removeIte
 const API='https://olliva.ghalandaria.workers.dev';
 const fichier=(accept,cb)=>{const i=document.createElement('input');i.type='file';if(accept)i.accept=accept;i.style.display='none';document.body.appendChild(i);i.onchange=()=>{const f=i.files[0];i.remove();if(!f)return cb(null);const r=new FileReader();r.onload=()=>cb(String(r.result));r.onerror=()=>cb(null);r.readAsText(f)};i.click()};
 const telecharger=(nom,t,type)=>{const b=new Blob([t],{type:type||'application/json'});const f=new File([b],nom,{type:b.type});if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],title:nom}).then(()=>1,()=>0);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nom;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return Promise.resolve(1)};
-let presse='';
+let presse='';document.documentElement.classList.add('ios');
 window.Native={
  iphone:true,
  all(){const o={};for(let i=0;i<S.length;i++){const k=S.key(i);if(k&&k.startsWith(P))o[k.slice(P.length)]=S.getItem(k)}return JSON.stringify(o)},
@@ -909,6 +909,7 @@ html body #onb[data-p=som] .grp+.grp{border-radius:0!important}
 .ebg49c ul{padding-left:20px}.ebg49c li{margin:0 0 6px;line-height:1.45}
 .ebg49v{display:grid;gap:6px;margin:8px 0}.ebg49v>div{display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:center;background:var(--bg);border-radius:10px;padding:6px 10px}.ebg49v small{grid-column:1;font-size:11px;color:var(--soft)}.ebg49v b{grid-column:1;font-size:13px;word-break:break-all}.ebg49v button{grid-column:2;grid-row:1/3;min-height:36px!important;padding:0 12px!important}
 .ebg49k{background:#EAF4F0;border-radius:12px;padding:10px 12px;margin:8px 0 12px}.ebg49k b{font-size:15px}
+.ios label[for=g-b],.ios #g-b{display:none!important}
 </style>
 <script>{const L=[],snap=(p,a)=>({id:p.split('/')[1],exists:p in a,data:()=>JSON.parse(a[p]),metadata:{fromCache:false}});
 const all=()=>JSON.parse(Native.all()),sub=g=>{L.push(g);g()};window.__reload=()=>L.forEach(g=>g());
@@ -1155,7 +1156,7 @@ function planning(){
  $('sub').textContent=TR.filter(c=>S[c]).map(c=>CAT[c]+' '+du(S[c])).join(' · ');
  $('v').innerHTML=`<div class="seg" role="group" aria-label="Semaine affichée"><button id="pz-e" data-pz="e" aria-pressed="${pz==='e'}">École</button><button id="pz-v" data-pz="v" aria-pressed="${pz==='v'}">Vacances</button></div>`+'<p>Touche un créneau pour le modifier.</p><button class="main" id="new" style="margin-top:0">Ajouter un créneau</button>'+J.map((j,d)=>`<div class="jr" style="--t:${JRC[d]}"><h2>${j}${d===wd(new Date())?' <em>Aujourd’hui</em>':''}</h2>${items(d).map(i=>`<button class="row" id="r-${esc(i.id)}" data-e="${esc(i.id)}" style="${col(i.c)}"><span class="e" aria-hidden="true">${emo(i)}</span><span>${esc(i.t)}${i.dt?`<br><small class="dt">seulement le ${fd(new Date(i.dt+'T12:00'),{day:'numeric',month:'long'})}</small>`:i.ex?.some(x=>x>=iso(new Date()))?`<br><small class="dt">sauf le ${i.ex.filter(x=>x>=iso(new Date())).map(x=>fd(new Date(x+'T12:00'),{day:'numeric',month:'long'})).join(', ')}</small>`:''}</span><time>${hh(i.s)}${i.e!==i.s?' – '+hh(i.e):''}</time></button>`).join('')||'<p>Libre 😎</p>'}</div>`).join('')
  +`<section><h2>Vacances et jours sans école</h2><p class="hint">Pendant ces périodes, l’agenda passe tout seul en semaine de vacances.</p>${(plan?.vac||[]).map((v,n)=>`<div class="fi"><button data-ve="${n}" id="ve-${n}">${esc(v.n)}<small>${v.a===v.b?fd(new Date(v.a+'T12:00'),{day:'numeric',month:'long',year:'numeric'}):'Du '+fd(new Date(v.a+'T12:00'),{day:'numeric',month:'long',year:'numeric'})+' au '+fd(new Date(v.b+'T12:00'),{day:'numeric',month:'long',year:'numeric'})}</small></button><button data-vx="${n}" aria-label="Retirer ${esc(v.n)}">×</button></div>`).join('')}<div class="act"><button id="vnew">Ajouter un jour ou des vacances</button></div></section>`
- +`<section><h2>Google Agenda</h2>${!window.Native?.evenements?'<p>Disponible dans l’appli Android, à partir de la version 1.7 : elle lit l’agenda de ton téléphone.</p>':!Native.agendaOk()?'<p>Affiche et rappelle tes rendez-vous du téléphone. Ils restent sur ton téléphone, sauf quand tu touches « Demander à Claude ».</p><div class="act"><button class="main" id="gperm">Autoriser l’accès à l’agenda</button></div>':gSec()}</section>`
+ +`<section><h2>Mes agendas</h2>${!window.Native?.evenements?(window.Native?.iphone?'':'<p>Disponible dans l’appli Android, à partir de la version 1.7 : elle lit l’agenda de ton téléphone.</p>'):!Native.agendaOk()?(window.Native?.iphone?'<p>Affiche tes rendez-vous Google, Outlook ou iCloud dans ta journée, grâce au lien privé de ton agenda. Olliva ne peut rien y modifier.</p>':'<p>Affiche et rappelle tes rendez-vous de tous les agendas de ton téléphone : Google, Outlook, Samsung… Ils restent sur ton téléphone.</p><div class="act"><button class="main" id="gperm">Autoriser l’accès à l’agenda</button></div>'):gSec()}</section>`
  +`<section><h2>Notifications</h2>${window.Native?`<p id="nst">${etatN()}</p>${ntHtml()}<div class="act" style="margin-top:0"><button id="ntest">Tester une notification</button><button id="nreg">Réglages des notifications</button><button id="nbat">Autoriser en arrière-plan</button></div>`:'<p>Les rappels arrivent dans l’appli Android, pas sur cette page.</p>'}${(L=>L.length?`<p style="margin-top:16px"><strong>Prochains rappels</strong></p>${L.map(e=>`<p style="margin:0;padding:6px 0;border-bottom:1px solid var(--line)">${fd(new Date(e.t),{weekday:'short',hour:'2-digit',minute:'2-digit'})} · ${esc(e.ti)}</p>`).join('')}`:'')(plan?agenda(8).filter(e=>e.t>Date.now()).slice(0,6):[])}</section>`
  +bkHtml()+`<section><h2>Mettre en pause</h2><p class="hint">En pause : plus de rappel ni de bilan.</p>${[...Object.keys(CAT),'repas','eau','agenda','coach','mot'].map(c=>`<label class="pz" style="--c:var(--${c})"><input type="checkbox" id="z-${c}" data-z="${c}" ${act(c)?'':'checked'}><u></u>${CAT[c]||({eau:'Eau (rappels à 10h et 16h)',agenda:'Rendez-vous Google Agenda (rappels)',coach:'Coach : coucher, matin, week-end, revue, relances',mot:'Mot d’anglais du jour (12h15)'}[c]||'Repas (rappel du soir)')}</label>`).join('')}</section>`
  +(window.Native?'<details style="margin:-8px 0 20px"><summary>Autre méthode : copier-coller</summary><div class="act"><button id="cp">Copier mes données</button></div><label for="rs" style="display:block;margin-top:16px;font-weight:600">Restaurer une copie</label><textarea id="rs" rows="3" placeholder="Colle ta copie ici"></textarea><button id="rst">Restaurer</button></details>':'')}
@@ -1409,7 +1410,7 @@ $('v').addEventListener('click',e=>{const b=e.target.closest('button'),k=iso(cur
  else if(d.w)saveFood(k,x=>x.w=Math.max(0,x.w+ +d.w));
  else if(d.k){const x=trouve(d.k),s=quand();if(saveFood(k,f=>f.m.push({i:Date.now().toString(36)+'k',s,n:x.n,q:x.u,t:x.t||'',...Object.fromEntries(MC.map(c=>[c,r1(x[c]*x.u/100)]))})))note(`${x.n} ajouté dans ${REP[s]}. Tu peux le retirer dans Repas.`)}});
 $('v').addEventListener('change',e=>{const v=e.target.dataset.fav;if(v){const o=favs().filter(n=>n!==v);if(e.target.checked)o.push(v);if(okF&&okC){fc={...fc,fav:o};put('config/food',fc)}return}const c=e.target.dataset.goal;if(c)saveFc({goals:{...goal(),[c]:num(e.target.value)}})});
-const VER=49,vt=v=>'0.'+v;let maj='';
+const VER=50,vt=v=>'0.'+v;let maj='';
 $('ver').textContent=VER?'Olliva, version '+vt(VER):'';
 const majOuvrir=()=>{if(!$('md').open)$('md').showModal();if(maj)return;$('me').textContent='Chargement de la mise à jour…';fetch('maj.txt',{cache:'no-store'}).then(x=>{if(!x.ok)throw 0;return x.text()}).then(t=>{if(!t.startsWith('#olliva-maj '))throw 0;maj=t;$('me').textContent='Dernière version : '+vt(+t.split('\n')[0].split(' ')[1])},()=>$('me').textContent='Mise à jour introuvable. Recharge la page.')};
 $('maj').onclick=()=>{if(window.Native){$('maj2').hidden=false;Native.maj()}else majOuvrir()};
@@ -3645,6 +3646,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-av48
 const NOUV=[
  {id:'stats',v:44,sec:/statistiques d.usage/i,txt:'Partager ou non tes statistiques',fait:()=>typeof usAccord!=='function'||!!usAccord()},
  {id:'kit',v:48,sec:/^(mon compte|code testeur)$/i,txt:'Ton kit de secours',fait:()=>{try{return!!JSON.parse(Native.all()).ksOk||!clGet().cid}catch{return true}}},
+ {id:'agenda',v:50,sec:/^mes agendas$/i,txt:'Tes agendas Google, Outlook…',fait:()=>{try{return!!Native.agendaOk?.()}catch{return true}}},
  {id:'ios',v:48,sec:/^sur iphone/i,txt:'Ce qui change sur iPhone',fait:()=>!window.Native?.iphone}];
 function nvEtat(){let o={};try{o=JSON.parse(JSON.parse(Native.all()).nvVu||'{}')}catch{}if(!o.v0){let a={};try{a=JSON.parse(Native.all())}catch{}o.v0=a['config/profil']?43:VER;Native.put('nvVu',JSON.stringify(o))}return o}
 function nvListe(){const o=nvEtat();return NOUV.filter(n=>n.v>o.v0&&!o[n.id]&&!n.fait())}
@@ -3669,7 +3671,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ksc]
 // --- 5. iPhone : ce qui change, et ce qu'il faut régler ---
 function iosSection(){if(!window.Native?.iphone||typeof tab==='undefined'||tab!=='profil')return;const V=document.getElementById('v');if(!V||V.querySelector('#ios48'))return;
  const h=`<section class="prof" id="ios48"><h2>Sur iPhone : ce qui change</h2><p class="hint" style="margin:0 0 8px">Olliva sur iPhone est une appli web installée sur l’écran d’accueil. Tout l’essentiel marche ; voici ce qui diffère pour l’instant.</p>
- <ul class="ios48"><li><b>Banques</b> : pas encore de connexion directe. En attendant, importe le relevé CSV de ta banque dans Finances.</li><li><b>Rappels et notifications</b> : pas encore. Ils arrivent dans une prochaine version.</li><li><b>Agenda</b> : Olliva ne lit pas encore l’agenda de l’iPhone. Bientôt : coller le lien privé de ton agenda Google.</li><li><b>Micro</b> et <b>widget</b> : pas encore disponibles sur iPhone.</li><li><b>Tes données</b> restent dans l’appli installée. Ouvre toujours Olliva depuis son icône, pas depuis Safari : ce sont deux espaces séparés.</li><li><b>Mises à jour</b> : automatiques, à l’ouverture.</li></ul></section>`;
+ <ul class="ios48"><li><b>Banques</b> : pas encore de connexion directe. En attendant, importe le relevé CSV de ta banque dans Finances.</li><li><b>Rappels et notifications</b> : pas encore. Ils arrivent dans une prochaine version.</li><li><b>Agenda</b> : Olliva ne lit pas l’agenda de l’iPhone directement. Ajoute le lien privé de ton agenda Google, Outlook ou iCloud dans Profil › <b>Mes agendas</b> : le guide explique où le trouver.</li><li><b>Micro</b> et <b>widget</b> : pas encore disponibles sur iPhone.</li><li><b>Tes données</b> restent dans l’appli installée. Ouvre toujours Olliva depuis son icône, pas depuis Safari : ce sont deux espaces séparés.</li><li><b>Mises à jour</b> : automatiques, à l’ouverture.</li></ul></section>`;
  const a=V.querySelector('.adm-v,#usp');a?a.insertAdjacentHTML('beforebegin',h):V.insertAdjacentHTML('beforeend',h)}
 setTimeout(()=>{let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()=>{t=0;try{oeilScan();ksScan();iosSection();av48Bouton();nvScan()}catch(x){console.error(x)}})}).observe(document.body,{childList:true,subtree:true})},400);
 // ===== 0.49 lot C : import d'un tableau de suivi (CSV) pour tous, guide pas à pas pour relier sa banque =====
@@ -3740,6 +3742,64 @@ function ebgScan(){const k=document.getElementById('fk-i');if(!k||document.getEl
  const sm=s.tagName==='DETAILS'?s.querySelector(':scope>summary'):s.querySelector('h2');sm?sm.insertAdjacentHTML('afterend',h):s.insertAdjacentHTML('afterbegin',h);
  const auto=()=>{let vu='';try{vu=localStorage.getItem('ebGuide')}catch(x){}if(!vu)setTimeout(()=>ebgOuvrir(0),250)};if(s.tagName==='DETAILS'){if(s.open)auto();else s.addEventListener('toggle',()=>{if(s.open)auto()},{once:true})}else auto()}
 setTimeout(()=>{let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()=>{t=0;try{ebgScan()}catch(x){}})}).observe(document.body,{childList:true,subtree:true})},500);
+// --- 0.50 : Android, aide pour les autres agendas ---
+function agAide(){if(window.Native?.iphone||typeof tab==='undefined'||tab!=='profil')return;const s=[...document.querySelectorAll('#v>section')].find(x=>/^mes agendas$/i.test(x.querySelector('h2')?.textContent.trim()||''));if(!s||s.querySelector('.ag50'))return;
+ s.insertAdjacentHTML('beforeend','<details class="ag50" style="margin-top:12px"><summary style="font-weight:600;cursor:pointer">Ajouter Outlook, iCloud ou un autre agenda</summary><ul class="ios48" style="margin-top:8px"><li><b>Outlook</b> : installe l’appli Outlook, puis dans ses réglages, touche ton compte › <b>Synchroniser les calendriers</b>.</li><li><b>iCloud ou un autre compte</b> : Paramètres du téléphone › <b>Comptes</b> › Ajouter un compte, et active <b>Agenda</b>.</li><li>Le nouvel agenda apparaît ici tout seul : coche-le pour voir ses rendez-vous dans ta journée.</li></ul></details>')}
+setTimeout(()=>{let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()=>{t=0;try{agAide()}catch(x){}})}).observe(document.body,{childList:true,subtree:true})},600);
+// ===== 0.50 iPhone : agendas en lecture seule par lien privé iCal (Google, Outlook, iCloud…), relu par le serveur Olliva =====
+const ICS_L=()=>{try{return JSON.parse(JSON.parse(Native.all()).icsL||'[]')}catch{return[]}},ICS_S=L=>Native.put('icsL',JSON.stringify(L));
+let ICS_C={};try{ICS_C=JSON.parse(localStorage.getItem('olIcsC')||'{}')}catch{}
+const icsSauveC=()=>{try{localStorage.setItem('olIcsC',JSON.stringify(ICS_C))}catch{}};
+function icsDate(v,p){v=String(v||'').trim();const m=v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?/);if(!m)return null;if(!m[4])return{t:new Date(+m[1],m[2]-1,+m[3]).getTime(),all:true};
+ return{t:m[7]?Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]):new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]).getTime(),all:false}}
+function icsDuree(d){const m=String(d||'').match(/P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?/);if(!m)return 0;return(((+m[1]||0)*7+(+m[2]||0))*24*60+(+m[3]||0)*60+(+m[4]||0))*6e4}
+function icsLire(t){const L=String(t).replace(/\r?\n[ \t]/g,'').split(/\r?\n/),E=[];let e=null;
+ for(const l of L){if(l==='BEGIN:VEVENT'){e={ex:[]};continue}if(l==='END:VEVENT'){if(e&&e.b)E.push(e);e=null;continue}if(!e)continue;const i=l.indexOf(':');if(i<0)continue;const k=l.slice(0,i),v=l.slice(i+1),n=k.split(';')[0];
+  if(n==='DTSTART'){const d=icsDate(v);if(d){e.b=d.t;e.all=d.all}}else if(n==='DTEND'){const d=icsDate(v);if(d)e.e=d.t}else if(n==='DURATION')e.du=icsDuree(v);
+  else if(n==='SUMMARY')e.t=v.replace(/\\([,;\\])/g,'$1').replace(/\\n/gi,' ');else if(n==='LOCATION')e.l=v.replace(/\\([,;\\])/g,'$1').replace(/\\n/gi,' ');else if(n==='RRULE')e.r=Object.fromEntries(v.split(';').map(x=>x.split('=')));
+  else if(n==='EXDATE')v.split(',').forEach(x=>{const d=icsDate(x);if(d)e.ex.push(d.t)});else if(n==='STATUS')e.st=v;else if(n==='RECURRENCE-ID')e.rid=1}
+ return E.filter(x=>x.st!=='CANCELLED').map(x=>({b:x.b,e:x.e||(x.b+(x.du||(x.all?864e5:36e5))),t:x.t||'(sans titre)',l:x.l||'',all:!!x.all,r:x.r||null,ex:x.ex}))}
+function icsDeplie(ev,de,a){const O=[],dur=ev.e-ev.b;if(!ev.r){if(ev.e>de&&ev.b<a)O.push(ev);return O}
+ const R=ev.r,f=R.FREQ,iv=+R.INTERVAL||1,fin=R.UNTIL?(icsDate(R.UNTIL)||{}).t:Infinity,cnt=+R.COUNT||Infinity,J=['SU','MO','TU','WE','TH','FR','SA'],by=R.BYDAY?R.BYDAY.split(',').map(x=>J.indexOf(x.slice(-2))):null;
+ let n=0;const d0=new Date(ev.b);for(let k=0;k<2000&&n<cnt;k++){let ds=[];
+  if(f==='DAILY')ds=[new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+k*iv,d0.getHours(),d0.getMinutes())];
+  else if(f==='WEEKLY'){const w=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()-d0.getDay()+k*7*iv,d0.getHours(),d0.getMinutes());ds=(by&&by.length?by:[d0.getDay()]).sort().map(j=>new Date(w.getFullYear(),w.getMonth(),w.getDate()+j,w.getHours(),w.getMinutes()))}
+  else if(f==='MONTHLY')ds=[new Date(d0.getFullYear(),d0.getMonth()+k*iv,d0.getDate(),d0.getHours(),d0.getMinutes())];
+  else if(f==='YEARLY')ds=[new Date(d0.getFullYear()+k*iv,d0.getMonth(),d0.getDate(),d0.getHours(),d0.getMinutes())];else break;
+  for(const d of ds){const t=d.getTime();if(t<ev.b)continue;if(t>fin||t>=a||n>=cnt)return O;n++;if(ev.ex.includes(t))continue;if(t+dur>de)O.push({...ev,b:t,e:t+dur})}}
+ return O}
+async function icsCharge(c,force){const x=ICS_C[c.id];if(!force&&x&&Date.now()-x.at<3*36e5)return;const code=clGet().code;if(!code)return;
+ try{const r=await clReq('GET','/ics?code='+encodeURIComponent(code)+'&u='+encodeURIComponent(c.u));if(r.st!==200)throw Error(r.st);ICS_C[c.id]={at:Date.now(),ev:icsLire(r.t),ok:1};icsSauveC()}catch(e){ICS_C[c.id]={...(x||{ev:[]}),at:Date.now()-2.5*36e5,err:String(e.message||e)};icsSauveC();throw e}}
+async function icsTout(force){const L=ICS_L();let ch=0;for(const c of L){try{await icsCharge(c,force);ch=1}catch(x){}}if(ch&&typeof draw==='function')draw()}
+if(window.Native?.iphone){
+ Native.agendaOk=()=>ICS_L().length>0;
+ Native.calendriers=()=>JSON.stringify(ICS_L().map(c=>({id:c.id,n:c.n,a:c.src||'Lien iCal',v:1,s:ICS_C[c.id]?.err?0:1})));
+ Native.evenements=(de,a)=>{const O=[];for(const c of ICS_L())for(const ev of(ICS_C[c.id]?.ev||[]))for(const x of icsDeplie(ev,de,a))O.push({b:x.b,e:x.e,t:x.t,l:x.l,cal:c.id,all:x.all,n:c.n});O.sort((p,q)=>p.b-q.b);return JSON.stringify(O.slice(0,500))};
+ Native.agendaDemander=()=>icsOuvrir();
+ setTimeout(()=>icsTout(false),2500);setInterval(()=>icsTout(false),36e5);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')icsTout(false)})}
+const ICS_AIDE={google:['Google Agenda','<ol><li>Dans Safari, ouvre <b>calendar.google.com</b>, puis « Version pour ordinateur » (bouton aA).</li><li>⚙ <b>Paramètres</b> › sous « Paramètres de mes agendas », touche ton agenda.</li><li>Section <b>Intégrer l’agenda</b> › <b>Adresse secrète au format iCal</b> › copie le lien.</li></ol>'],
+ outlook:['Outlook','<ol><li>Ouvre <b>outlook.com</b> (ou Outlook sur le web) dans Safari.</li><li>⚙ <b>Paramètres</b> › <b>Calendrier</b> › <b>Calendriers partagés</b>.</li><li>« Publier un calendrier » : choisis ton calendrier et « Peut afficher tous les détails », touche <b>Publier</b>, puis copie le lien <b>ICS</b>.</li></ol>'],
+ icloud:['iCloud (Calendrier de l’iPhone)','<ol><li>Ouvre l’app <b>Calendrier</b> › <b>Calendriers</b> › touche ⓘ à côté de ton calendrier.</li><li>Active <b>Calendrier public</b>, puis <b>Partager le lien</b> › Copier.</li><li>Attention : toute personne qui a ce lien peut voir ce calendrier.</li></ol>']};
+function icsOuvrir(aide){let d=document.getElementById('icsd');if(!d){document.body.insertAdjacentHTML('beforeend','<dialog id="icsd" class="tsm" aria-labelledby="icsd-h"></dialog>');d=document.getElementById('icsd')}
+ d.innerHTML=`<h2 id="icsd-h">Ajouter un agenda</h2><p class="hint" style="margin:0 0 8px">Sur iPhone, Olliva lit ton agenda grâce à son <b>lien privé iCal</b>. Tes rendez-vous s’affichent dans ta journée ; Olliva ne peut rien y modifier.</p>
+ <div class="ic49s">${Object.entries(ICS_AIDE).map(([k,[n]])=>`<button type="button" data-icsa="${k}" aria-pressed="${aide===k}"><b>Où trouver le lien : ${n}</b></button>`).join('')}</div>${aide?`<div class="ebg49c" style="margin:8px 0">${ICS_AIDE[aide][1]}</div>`:''}
+ <label for="ics-n" style="display:block;font-weight:600;margin-top:10px">Nom de cet agenda</label><input id="ics-n" placeholder="Ex. : Perso, Travail" value="${aide?esc(ICS_AIDE[aide][0]):''}">
+ <label for="ics-u" style="display:block;font-weight:600;margin-top:8px">Lien iCal (commence par https:// ou webcal://)</label><input id="ics-u" inputmode="url" autocapitalize="none" autocomplete="off" placeholder="https://calendar.google.com/calendar/ical/…">
+ <p class="hint">Garde ce lien pour toi : il donne accès à ton agenda.</p><p id="ics-s" role="status" class="hint"></p><div class="act"><button class="main" data-icsok="1">Ajouter</button><button data-icsx="1">Annuler</button></div>`;if(!d.open)d.showModal()}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-icsa],[data-icsok],[data-icsx],[data-icsdel],[data-icsadd],[data-icsmaj]');if(!b)return;e.preventDefault();const d=document.getElementById('icsd');
+ if(b.dataset.icsa){const n=d.querySelector('#ics-n').value,u=d.querySelector('#ics-u').value;icsOuvrir(b.dataset.icsa);d.querySelector('#ics-u').value=u;if(n&&!Object.values(ICS_AIDE).some(x=>x[0]===n))d.querySelector('#ics-n').value=n;return}
+ if(b.dataset.icsx)return d.close();if(b.dataset.icsadd)return icsOuvrir();
+ if(b.dataset.icsmaj){b.disabled=true;await icsTout(true);note('Agendas mis à jour.');return}
+ if(b.dataset.icsdel){ICS_S(ICS_L().filter(c=>c.id!==b.dataset.icsdel));delete ICS_C[b.dataset.icsdel];icsSauveC();if(typeof draw==='function')draw();return}
+ const s=d.querySelector('#ics-s'),u=d.querySelector('#ics-u').value.trim(),n=d.querySelector('#ics-n').value.trim()||'Mon agenda';
+ if(!/^(https|webcals?):\/\/\S+$/i.test(u)){s.textContent='Colle un lien qui commence par https:// ou webcal://';return}
+ const c={id:'i'+Date.now().toString(36),n:n.slice(0,30),u,src:(u.match(/google/i)?'Google':u.match(/outlook|office/i)?'Outlook':u.match(/icloud/i)?'iCloud':'Lien iCal')};b.disabled=true;s.textContent='Lecture de l’agenda…';
+ try{await icsCharge(c,true);ICS_S([...ICS_L(),c]);d.close();note(`Agenda ajouté : ${(ICS_C[c.id].ev||[]).length} rendez-vous lus.`);if(typeof draw==='function')draw()}
+ catch(x){b.disabled=false;s.textContent=/403/.test(x.message)?'Connecte-toi d’abord à ton compte Olliva.':/404|422|400/.test(x.message)?'Ce lien ne mène pas à un agenda. Vérifie que tu as copié le lien iCal en entier.':'Lecture impossible pour l’instant. Vérifie le lien et ta connexion, puis réessaie.'}});
+function icsScan(){if(!window.Native?.iphone||typeof tab==='undefined'||tab!=='profil')return;const s=[...document.querySelectorAll('#v>section')].find(x=>/^mes agendas$/i.test(x.querySelector('h2')?.textContent.trim()||''));if(!s||s.querySelector('.ics50'))return;
+ const L=ICS_L();s.insertAdjacentHTML('beforeend',`<div class="ics50" style="margin-top:12px">${L.map(c=>{const x=ICS_C[c.id];return`<div class="f2rl"><b>${esc(c.n)}</b><span>${esc(c.src)}${x?.err?' · lecture impossible':x?.at?' · lu '+new Date(x.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''}</span><button type="button" class="f2lk" data-icsdel="${esc(c.id)}">Retirer</button></div>`}).join('')}
+ <div class="act" style="margin-top:8px"><button type="button" class="main" data-icsadd="1">${L.length?'Ajouter un autre agenda':'Ajouter un agenda'}</button>${L.length?'<button type="button" data-icsmaj="1">Mettre à jour</button>':''}</div></div>`)}
+setTimeout(()=>{let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()=>{t=0;try{icsScan()}catch(x){}})}).observe(document.body,{childList:true,subtree:true})},500);
 // ===== 0.31 : trois univers (Quotidien, Finances, Avenir) =====
 // En haut : la même barre partout (choisir l'univers, messages, Moi). En bas : une barre propre à chaque univers, le ＋ toujours au centre.
 window.U31=true;
