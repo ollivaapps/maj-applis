@@ -917,6 +917,11 @@ li.ex50{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;list-style-
 .ex50g{display:grid;place-items:center;background:#F4F7F6;border-radius:14px;padding:6px;margin:6px 0}
 .ex50d{display:grid;gap:2px;margin:8px 0}.ex50d dt{font-weight:700;font-size:13px;color:#155B50;margin-top:6px}.ex50d dd{margin:0;font-size:14px}
 .sp50r{display:flex;align-items:center;gap:10px;padding:8px 6px;border-top:1px solid var(--line)}.sp50r b{width:84px;flex:none;font-size:13.5px}.sp50r span{flex:1;font-size:13.5px;color:var(--soft)}.sp50r.on span{color:var(--ink);font-weight:600}.sp50r.auj{background:#FFF4EA;border-radius:10px}
+/* 0.52 bilan avenir */
+.bia .bia-p{border-top:1px solid var(--line);padding:8px 0}.bia .bia-p summary{cursor:pointer;list-style:none}.bia .bia-p summary span{display:block;font-size:12px;font-weight:700;color:#4F86C6}.bia .bia-p summary b{font-size:15px}
+.bia .bia-p p{margin:6px 0}#biad #bia-t{width:100%;box-sizing:border-box}
+#v #bia.uhid{display:block!important}
+#v .bia .bia-p summary{display:block!important}#v .bia .bia-p summary span{display:block!important;margin-bottom:2px}
 </style>
 <script>{const L=[],snap=(p,a)=>({id:p.split('/')[1],exists:p in a,data:()=>JSON.parse(a[p]),metadata:{fromCache:false}});
 const all=()=>JSON.parse(Native.all()),sub=g=>{L.push(g);g()};window.__reload=()=>L.forEach(g=>g());
@@ -1417,7 +1422,7 @@ $('v').addEventListener('click',e=>{const b=e.target.closest('button'),k=iso(cur
  else if(d.w)saveFood(k,x=>x.w=Math.max(0,x.w+ +d.w));
  else if(d.k){const x=trouve(d.k),s=quand();if(saveFood(k,f=>f.m.push({i:Date.now().toString(36)+'k',s,n:x.n,q:x.u,t:x.t||'',...Object.fromEntries(MC.map(c=>[c,r1(x[c]*x.u/100)]))})))note(`${x.n} ajouté dans ${REP[s]}. Tu peux le retirer dans Repas.`)}});
 $('v').addEventListener('change',e=>{const v=e.target.dataset.fav;if(v){const o=favs().filter(n=>n!==v);if(e.target.checked)o.push(v);if(okF&&okC){fc={...fc,fav:o};put('config/food',fc)}return}const c=e.target.dataset.goal;if(c)saveFc({goals:{...goal(),[c]:num(e.target.value)}})});
-const VER=51,vt=v=>'0.'+v;let maj='';
+const VER=52,vt=v=>'0.'+v;let maj='';
 $('ver').textContent=VER?'Olliva, version '+vt(VER):'';
 const majOuvrir=()=>{if(!$('md').open)$('md').showModal();if(maj)return;$('me').textContent='Chargement de la mise à jour…';fetch('maj.txt',{cache:'no-store'}).then(x=>{if(!x.ok)throw 0;return x.text()}).then(t=>{if(!t.startsWith('#olliva-maj '))throw 0;maj=t;$('me').textContent='Dernière version : '+vt(+t.split('\n')[0].split(' ')[1])},()=>$('me').textContent='Mise à jour introuvable. Recharge la page.')};
 $('maj').onclick=()=>{if(window.Native){$('maj2').hidden=false;Native.maj()}else majOuvrir()};
@@ -3861,6 +3866,51 @@ function spSemaine(s){const n=+(s.jours||3),J=JPLAN[n]||JPLAN[3],Z=(s.zone||[])[
  return`<div class="bx sp50"><h2>Ma semaine sport</h2><p class="hint" style="margin:0 0 8px">${n} jours par semaine, avec des jours de repos pour récupérer. Change le rythme dans « Mes réglages sport ».</p>${rows}<p class="hint" style="margin:8px 0 0">☀️ Il fait chaud : bouge dehors avant 9 h ou après 17 h, bois avant, pendant et après, et ralentis si tu as la tête qui tourne.</p></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-exf],[data-exx],[data-spf]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.exx)return document.getElementById('exd').close();if(b.dataset.exf)return exFiche(b.dataset.exf);
  if(b.dataset.spf){if(b.dataset.spa){bgFait(ACTI[b.dataset.spa].n,+b.dataset.spm);return}bgC={...(bgC||{}),but:b.dataset.spf,min:+b.dataset.spm};draw();setTimeout(()=>document.querySelector('[data-bgp]')?.scrollIntoView({block:'center',behavior:'smooth'}),100)}},true);
+// ===== 0.52 lot F : bilan « Mon avenir face à l'IA » : QCM court, puis 3 pistes concrètes (aide à la décision, pas une prédiction) =====
+const BQ=[
+ ['age','Ton âge',0,[['-25','Moins de 25 ans'],['25','25 à 34 ans'],['35','35 à 44 ans'],['45','45 à 54 ans'],['55','55 ans et plus']]],
+ ['sit','Ta situation aujourd’hui',0,[['sal','Salarié'],['ind','Indépendant ou chef d’entreprise'],['dem','En recherche d’emploi'],['etu','Étudiant'],['rec','En reconversion'],['ret','Retraité']]],
+ ['met','Ton métier actuel ou le dernier',2],
+ ['dip','Ton niveau de formation',0,[['0','Sans diplôme'],['cap','CAP, BEP'],['bac','Bac'],['b2','Bac +2'],['b3','Bac +3 à +5'],['b8','Au-delà']]],
+ ['aime','Ce que tu aimes faire',1,[['tech','Manuel, technique'],['hum','Le contact humain'],['org','Chiffres, organisation'],['crea','Créer, concevoir'],['aide','Aider, enseigner'],['dir','Diriger, entreprendre'],['num','Le numérique']]],
+ ['plus','Ce que tu ne veux plus',1,[['hor','Horaires décalés'],['bur','Être au bureau toute la journée'],['phy','Un travail physique dur'],['sal','Le salariat'],['dep','Les longs trajets'],['rien','Rien de tout ça']]],
+ ['ia','Toi et l’IA aujourd’hui',0,[['0','Je ne m’en sers pas'],['1','Un peu, pour essayer'],['2','Souvent, pour moi'],['3','Au travail, régulièrement']]],
+ ['but','Ce que tu cherches',0,[['renf','Renforcer mon métier'],['proche','Évoluer vers un métier proche'],['reco','Changer de métier'],['entr','Créer mon activité'],['sais','Je ne sais pas encore']]],
+ ['tps','Temps disponible pour apprendre',0,[['1','Moins de 2 h par semaine'],['3','2 à 5 h'],['7','5 à 10 h'],['12','Plus de 10 h']]],
+ ['bud','Ton budget formation',0,[['0','Gratuit seulement'],['cpf','Mon CPF (compte formation)'],['500','Jusqu’à 500 €'],['plus','Plus si ça vaut le coup']]],
+ ['mob','Où travailler demain',1,[['ici','Là où je vis'],['bouger','Je peux déménager'],['tele','En télétravail'],['etr','À l’étranger']]]];
+let BIA=null,BIAi=0;
+const biaGet=()=>{try{return PR?.bia||null}catch{return null}};
+function biaNom(k,v){const q=BQ.find(x=>x[0]===k);if(!q)return v;if(q[2]===2)return v;const L=Array.isArray(v)?v:[v];return L.map(x=>(q[3].find(o=>o[0]===x)||[,x])[1]).join(', ')}
+function biaCarte(){const b=biaGet();if(!b?.res)return`<section class="bx bia" id="bia"><h2>Mon avenir face à l’IA</h2><p class="hint" style="margin:0 0 8px">L’IA change beaucoup de métiers. En 11 questions (3 minutes), Olliva te propose <b>3 pistes concrètes</b> pour avancer : renforcer ton métier, un métier proche, ou une reconversion. Avec les compétences, le temps, le coût, et une première action pour les 30 jours à venir.</p><div class="act" style="margin:0"><button class="main" data-bia="go">${b?.rep?'Reprendre mon bilan':'Faire mon bilan'}</button></div></section>`;
+ const R=b.res,T={renforcer:'💪 Renforcer mon métier',proche:'🔀 Un métier proche',reconversion:'🚀 Une reconversion'};
+ return`<section class="bx bia" id="bia"><h2>Mon avenir face à l’IA</h2><p style="margin:0 0 8px">${esc(R.constat||'')}</p>${(R.pistes||[]).map((p,i)=>`<details class="bia-p" ${i===0?'open':''}><summary><span>${T[p.type]||'Piste'}</span><b>${esc(p.titre||'')}</b></summary>
+ <p>${esc(p.pourquoi||'')}</p><dl class="ex50d"><dt>Compétences à acquérir</dt><dd>${(p.competences||[]).map(esc).join(' · ')}</dd><dt>Formations possibles</dt><dd><ul class="ios48">${(p.formations||[]).map(f=>`<li>${esc(f.nom||'')}${f.type?' <small>('+esc(f.type)+')</small>':''}${f.duree?' · '+esc(f.duree):''}</li>`).join('')}</ul></dd>
+ <dt>Temps et coût</dt><dd>${esc(p.temps||'')}${p.cout?' · '+esc(p.cout):''}</dd><dt>Débouchés à vérifier</dt><dd>${esc(p.debouches||'')}</dd><dt>Tes 30 premiers jours</dt><dd><ol class="ios48">${(p.action30||[]).map(a=>`<li>${esc(a)}</li>`).join('')}</ol></dd></dl>
+ <div class="act" style="margin:0"><button data-biaf="${i}">Ajouter à mes formations</button></div></details>`).join('')}
+ ${(R.ia||[]).length?`<h3 style="margin:14px 0 4px;font-size:15px">L’IA comme alliée, dès maintenant</h3><ul class="ios48">${R.ia.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ <p class="hint" style="margin:10px 0 6px">${esc(R.prudence||'Ces pistes sont une aide à la décision, pas une prédiction. Vérifie les formations et les débouchés près de chez toi (France Travail, CPF, chambre des métiers…).')}</p><p class="hint" style="margin:0 0 8px">Bilan du ${new Date(b.at).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}.</p><div class="act" style="margin:0"><button data-bia="go">Refaire mon bilan</button></div></section>`}
+function biaOuvrir(){const b=biaGet();BIA={...(b?.rep||{})};if(!BIA.age&&PR?.age){const a=+PR.age;BIA.age=a<25?'-25':a<35?'25':a<45?'35':a<55?'45':'55'}BIAi=0;let d=document.getElementById('biad');if(!d){document.body.insertAdjacentHTML('beforeend','<dialog id="biad" class="tsm" aria-labelledby="biad-h"></dialog>');d=document.getElementById('biad')}biaDessin();if(!d.open)d.showModal()}
+function biaDessin(){const d=document.getElementById('biad'),[k,t,mult,O]=BQ[BIAi],v=BIA[k],n=BQ.length;
+ d.innerHTML=`<div class="ebg49p" aria-hidden="true">${BQ.map((x,i)=>`<i class="${i<=BIAi?'on':''}"></i>`).join('')}</div><p class="hint" style="margin:0">Question ${BIAi+1} sur ${n}${mult===1?' · plusieurs réponses possibles':''}</p><h2 id="biad-h" style="margin:4px 0 10px">${t}</h2>
+ ${mult===2?`<input id="bia-t" value="${esc(v||'')}" placeholder="Ex. : vendeuse, technicien, chauffeur…" maxlength="60">`:`<div class="ic49s" role="${mult?'group':'radiogroup'}">${O.map(([x,l])=>`<button type="button" data-biq="${x}" ${mult?`aria-pressed="${(v||[]).includes(x)}"`:`role="radio" aria-checked="${v===x}" aria-pressed="${v===x}"`}><b>${l}</b></button>`).join('')}</div>`}
+ <p id="bia-s" role="status" class="hint"></p><div class="act">${BIAi<n-1?'<button class="main" data-bian="1">Suivant</button>':'<button class="main" data-biaok="1">Voir mes 3 pistes</button>'}<button data-biap="1">${BIAi?'Retour':'Plus tard'}</button></div>`}
+function biaPrompt(){const L=BQ.map(([k,t,m])=>`- ${t} : ${biaNom(k,BIA[k])||'non précisé'}`).join('\n'),cp=PR?.cp?`\n- Code postal : ${PR.cp}`:'';
+ return`Tu es conseiller en orientation professionnelle, bienveillant, concret et honnête. Voici le profil d'une personne :\n${L}${cp}\n\nPropose-lui 3 pistes pour préparer son avenir professionnel alors que l'IA transforme beaucoup de métiers :\n1. type "renforcer" : rester dans son métier en y ajoutant des compétences (dont l'usage de l'IA) ;\n2. type "proche" : un métier voisin où ses acquis comptent ;\n3. type "reconversion" : un changement plus important, réaliste pour son âge, son temps et son budget.\n\nRègles : ne prédis jamais la disparition d'un métier (l'IA transforme surtout des tâches) ; reste réaliste et local (France, y compris Outre-mer si le code postal commence par 97) ; cite des formations réelles et accessibles (France Travail, CPF, CNAM, GRETA, OpenClassrooms, AFPA, apprentissage, formations gratuites en ligne…) en indiquant si elles sont gratuites, finançables par le CPF ou payantes ; donne des durées et des coûts indicatifs ; 3 actions simples pour les 30 premiers jours. Phrases courtes, tutoiement, en français.\n\nRéponds uniquement avec ce JSON :\n{"constat":"2 phrases sur sa situation","pistes":[{"type":"renforcer|proche|reconversion","titre":"…","pourquoi":"…","competences":["…"],"formations":[{"nom":"…","type":"gratuite|CPF|payante","duree":"…"}],"temps":"…","cout":"…","debouches":"…","action30":["…","…","…"]}],"ia":["3 façons concrètes d'utiliser l'IA dès maintenant dans son activité"],"prudence":"1 phrase"}`}
+async function biaGenerer(){const s=document.getElementById('bia-s'),b=document.querySelector('[data-biaok]');b.disabled=true;s.textContent='Olliva prépare tes pistes… (environ 20 secondes)';savePR(x=>{x.bia={...(x.bia||{}),rep:BIA}});
+ try{const r=await clAppel({messages:[{role:'user',content:biaPrompt()}],max_tokens:2500});if(r.s!==200)throw Error(r.s);const j=JSON.parse(r.t),txt=(j.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('\n'),res=clJson(txt);if(!Array.isArray(res.pistes)||!res.pistes.length)throw Error('vide');
+  savePR(x=>{x.bia={rep:BIA,res,at:new Date().toISOString()}});document.getElementById('biad').close();note('Tes 3 pistes sont prêtes.');setTimeout(()=>document.getElementById('bia')?.scrollIntoView({block:'start',behavior:'smooth'}),200)}
+ catch(x){b.disabled=false;s.textContent=/403/.test(String(x.message))?'Connecte-toi d’abord à ton compte Olliva.':/429/.test(String(x.message))?'Tu as utilisé tes demandes du jour : réessaie demain.':'La préparation n’a pas marché. Vérifie ta connexion et réessaie.'}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bia],[data-biq],[data-bian],[data-biap],[data-biaok],[data-biaf]');if(!b)return;e.preventDefault();const d=b.dataset;
+ if(d.bia)return biaOuvrir();
+ const lire=()=>{const t=document.getElementById('bia-t');if(t)BIA[BQ[BIAi][0]]=t.value.trim()};
+ if(d.biq){const[k,,m]=BQ[BIAi];if(m===1){const L=BIA[k]||[];BIA[k]=L.includes(d.biq)?L.filter(x=>x!==d.biq):[...L,d.biq]}else BIA[k]=d.biq;biaDessin();if(!m&&BIAi<BQ.length-1)setTimeout(()=>{BIAi++;biaDessin()},180);return}
+ if(d.bian){lire();BIAi++;return biaDessin()}if(d.biap){lire();if(!BIAi){savePR(x=>{x.bia={...(x.bia||{}),rep:BIA}});return document.getElementById('biad').close()}BIAi--;return biaDessin()}
+ if(d.biaok){lire();return biaGenerer()}
+ if(d.biaf!=null){const p=biaGet()?.res?.pistes?.[+d.biaf];if(!p)return;const f0=(p.formations||[])[0],dh=parseInt(String(f0?.duree||'').match(/(\d+)\s*h/)?.[1]||''),mo=parseInt(String(f0?.duree||'').match(/(\d+)\s*mois/)?.[1]||''),hs=parseInt(String(p.temps||'').match(/(\d+)\s*h/)?.[1]||''),h=dh||(mo&&hs?Math.round(mo*4.3*hs):0)||(hs?hs*8:0)||60;
+  savePR(x=>{x.forms=[...(x.forms||[]),{id:'f'+Date.now().toString(36),type:'autre',nom:String(f0?.nom||p.titre).slice(0,60),htot:h}]});note('Ajoutée à tes formations : Olliva t’aide à la caser dans ta semaine.')}});
+function biaScan(){if(typeof tab==='undefined'||tab!=='aero')return;const V=document.getElementById('v');if(!V||V.querySelector('#bia'))return;const f=V.querySelector('.fm');f?f.insertAdjacentHTML('beforebegin',biaCarte()):V.insertAdjacentHTML('afterbegin',biaCarte())}
+setTimeout(()=>{let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()=>{t=0;try{biaScan()}catch(x){console.error(x)}})}).observe(document.body,{childList:true,subtree:true})},600);
 // ===== 0.50 iPhone : agendas en lecture seule par lien privé iCal (Google, Outlook, iCloud…), relu par le serveur Olliva =====
 const ICS_L=()=>{try{return JSON.parse(JSON.parse(Native.all()).icsL||'[]')}catch{return[]}},ICS_S=L=>Native.put('icsL',JSON.stringify(L));
 let ICS_C={};try{ICS_C=JSON.parse(localStorage.getItem('olIcsC')||'{}')}catch{}
