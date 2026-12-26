@@ -922,6 +922,27 @@ li.ex50{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;list-style-
 .bia .bia-p p{margin:6px 0}#biad #bia-t{width:100%;box-sizing:border-box}
 #v #bia.uhid{display:block!important}
 #v .bia .bia-p summary{display:block!important}#v .bia .bia-p summary span{display:block!important;margin-bottom:2px}
+/* 0.53 coût de Claude */
+.cou53r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.cou53r span{display:flex;flex-direction:column}.cou53r small{color:var(--mu,#6b7a76);font-size:12px}
+.cou53r em{font-style:normal;font-weight:700;text-align:right;display:flex;flex-direction:column}
+/* 0.53 univers connectés */
+.l53u{display:grid;gap:6px;margin:4px 0 6px}
+.l53r{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:12px;background:var(--card2,#F4F1EA);border-left:4px solid var(--c,#155B50)}
+.l53r.q{--c:#155B50}.l53r.f{--c:#2E9C7E}.l53r.a{--c:#4F86C6}
+.l53r b{font-size:13px;letter-spacing:.02em;text-transform:uppercase;color:var(--c)}.l53r span{font-size:14.5px;line-height:1.35}
+.l53h{font-size:15px;margin:14px 0 6px}
+.l53p{margin:0 0 8px;line-height:1.4}
+.l53i{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:0 0 8px;border-radius:14px;background:var(--card2,#F4F1EA)}
+.l53ic{font-size:20px;line-height:1.2;flex:0 0 26px;text-align:center}
+.l53i b{display:block;line-height:1.3}.l53i p{margin:4px 0 0;font-size:14px;line-height:1.4;color:var(--ink2,#3d4a46)}
+.l53b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.l53b button{min-height:40px;padding:6px 12px;border-radius:999px;font-size:14px}
+.l53f{margin:6px 0 4px}
+.te53{display:flex;flex-direction:column;gap:10px;max-width:420px}.te53 label{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.te53 input,.te53 select{min-height:44px;font-size:16px}.te53l{display:flex;gap:10px}.te53l label{flex:1}
+.te53r{padding:12px;border-radius:14px;background:var(--card2,#F4F1EA);border-left:4px solid #2E9C7E}.te53r.inc{border-color:#D99A36}.te53r.ko{border-color:#E58A55}
+.te53r p{margin:6px 0 0;line-height:1.4}.te53r ul{margin:4px 0 0;padding-left:20px}
+.l53b{align-items:center}.l53b button{margin:0!important}
 </style>
 <script>{const L=[],snap=(p,a)=>({id:p.split('/')[1],exists:p in a,data:()=>JSON.parse(a[p]),metadata:{fromCache:false}});
 const all=()=>JSON.parse(Native.all()),sub=g=>{L.push(g);g()};window.__reload=()=>L.forEach(g=>g());
@@ -1422,7 +1443,7 @@ $('v').addEventListener('click',e=>{const b=e.target.closest('button'),k=iso(cur
  else if(d.w)saveFood(k,x=>x.w=Math.max(0,x.w+ +d.w));
  else if(d.k){const x=trouve(d.k),s=quand();if(saveFood(k,f=>f.m.push({i:Date.now().toString(36)+'k',s,n:x.n,q:x.u,t:x.t||'',...Object.fromEntries(MC.map(c=>[c,r1(x[c]*x.u/100)]))})))note(`${x.n} ajouté dans ${REP[s]}. Tu peux le retirer dans Repas.`)}});
 $('v').addEventListener('change',e=>{const v=e.target.dataset.fav;if(v){const o=favs().filter(n=>n!==v);if(e.target.checked)o.push(v);if(okF&&okC){fc={...fc,fav:o};put('config/food',fc)}return}const c=e.target.dataset.goal;if(c)saveFc({goals:{...goal(),[c]:num(e.target.value)}})});
-const VER=52,vt=v=>'0.'+v;let maj='';
+const VER=53,vt=v=>'0.'+v;let maj='';
 $('ver').textContent=VER?'Olliva, version '+vt(VER):'';
 const majOuvrir=()=>{if(!$('md').open)$('md').showModal();if(maj)return;$('me').textContent='Chargement de la mise à jour…';fetch('maj.txt',{cache:'no-store'}).then(x=>{if(!x.ok)throw 0;return x.text()}).then(t=>{if(!t.startsWith('#olliva-maj '))throw 0;maj=t;$('me').textContent='Dernière version : '+vt(+t.split('\n')[0].split(' ')[1])},()=>$('me').textContent='Mise à jour introuvable. Recharge la page.')};
 $('maj').onclick=()=>{if(window.Native){$('maj2').hidden=false;Native.maj()}else majOuvrir()};
@@ -4529,6 +4550,144 @@ addEventListener('keydown',e=>{if(e.key==='Escape')fermer()});
 addEventListener('popstate',fermer);
 document.addEventListener('DOMContentLoaded',scan);
 })();
+// ===== 0.53 : les univers connectés =====
+// Bilan de la semaine qui relie Quotidien, Finances et Avenir ; bouclier de fatigue ; détecteur de contradictions
+// (dont le « test avant engagement ») ; alertes d'écart dans Finances. Tout est calculé sur le téléphone.
+const L53={};
+const l53h=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(h+' h'+(r?' '+String(r).padStart(2,'0'):'')):r+' min'};
+const l53e=v=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(Math.round(v));
+const l53e2=v=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:2}).format(v);
+const l53mn=s=>{const[a,b]=String(s||'0').split(/[:h]/).map(Number);return(a||0)*60+(b||0)};
+const l53jr=d=>d.toLocaleDateString('fr-FR',{weekday:'long'});
+function l53Vu(){try{return JSON.parse(localStorage.getItem('l53vu')||'{}')}catch(x){return{}}}
+function l53Masquer(k){const o=l53Vu();o[k]=iso(new Date());try{localStorage.setItem('l53vu',JSON.stringify(o))}catch(x){}}
+function l53Cible(){try{if(typeof cible==='function')return cible()}catch(x){}const O=PR?.obj||{};return O.sommeil?.on?+O.sommeil.h||7.5:7.5}
+
+// --- le temps : ce qui est déjà prévu, et ce qui reste libre ---
+function l53Items(d){try{return typeof itemsD==='function'&&typeof plan!=='undefined'&&plan?itemsD(d):[]}catch(x){return[]}}
+function l53Occupe(d){const L=l53Items(d).filter(i=>i.s&&i.e);let t=0,f=-1;L.map(i=>[l53mn(i.s),l53mn(i.e)]).sort((a,b)=>a[0]-b[0]).forEach(([a,b])=>{a=Math.max(a,f);if(b>a){t+=b-a;f=b}});return t}
+// journée éveillée : 7 h - 22 h 30, moins 2 h 30 pour les repas, trajets et imprévus
+function l53Libre(d){return Math.max(0,930-150-l53Occupe(d))}
+function l53Semaine(){const t=new Date(),L=[];for(let i=0;i<7;i++){const d=add(t,i);L.push({d,libre:l53Libre(d),occ:l53Occupe(d)})}return L}
+function l53Prevu(c){const t=new Date(),a=mon(t);let m=0;for(let i=0;i<7;i++)for(const it of l53Items(add(a,i)))if(it.c===c&&it.s&&it.e)m+=Math.max(0,l53mn(it.e)-l53mn(it.s));return m}
+
+// --- l'argent : marge habituelle du mois (comptes perso) ---
+function l53Marge(){try{if(typeof comptes!=='function'||!comptes().length||typeof f2habit!=='function')return null;
+ const h=f2habit('perso');if(!h.e&&!h.s)return null;const P=f2P(),rec=(P.apayer||[]).filter(x=>x.rec&&!x.pro).reduce((s,x)=>s+(+x.prevu||0),0);
+ const e=h.e*30.4,s=h.s*30.4;return{e,s,rec,m:e-s-rec,peu:h.j<45}}catch(x){return null}}
+function l53Dispo(){try{if(typeof f2comptes!=='function')return null;const C=f2comptes().filter(a=>!a.cache&&!a.pro);if(!C.length)return null;
+ const b=C.reduce((s,a)=>s+(TX[a.uid]?.bal?.v||0),0),t=iso(add(new Date(),30)),r=f2items().filter(x=>!x.pro&&x.reste>0.5&&x.dd<=t).reduce((s,x)=>s+x.reste,0);return{b,r,d:b-r}}catch(x){return null}}
+
+// --- bouclier de fatigue ---
+function l53Bouclier(){try{const k=iso(new Date()),D=typeof days!=='undefined'?days[k]:null;if(D?.forme==='bas'||D?.mini)return null;if(D?.forme==='top')return null;
+ const c=l53Cible(),n1=+hl?.[iso(add(new Date(),-1))]?.v?.sommeil||+hl?.[k]?.v?.sommeil||0,n2=+hl?.[iso(add(new Date(),-2))]?.v?.sommeil||0,occ=l53Occupe(new Date());
+ const court=n1&&n1<c-1,deux=n1&&n2&&n1<c-0.6&&n2<c-0.6,charge=occ>=540;
+ if(!(court||deux||(charge&&n1&&n1<c-0.4)))return null;
+ const pq=[];if(court||deux)pq.push(deux?`deux nuits courtes (${hS(n2)} puis ${hS(n1)})`:`une nuit courte (${hS(n1)})`);if(charge)pq.push(`une journée chargée (${l53h(occ)} déjà prévues)`);
+ return{k:'bq'+k,ic:'🛡️',t:'Aujourd’hui, on allège',d:`Tu as ${pq.join(' et ')}. Olliva te propose une journée plus douce : les séances de formation passent en version courte ou sont reportées, et une marche ou des étirements remplacent le sport intense. Tu reprendras le rythme demain, en meilleure forme.`,b:[['Alléger ma journée','l53bq'],['Ça va, je garde tout','l53x']]}}catch(x){return null}}
+
+// --- détecteur de contradictions entre objectifs, agenda et budget ---
+function l53Contra(){const R=[],T=PR?.tps||{},O=PR?.obj||{};let S=null;try{S=l53Semaine()}catch(x){}const libre=S?S.reduce((s,x)=>s+x.libre,0):null;
+ try{for(const [k,e,n] of (typeof TPS!=='undefined'?TPS:[])){const cib=(+T[k]?.h||0)*60;if(!cib)continue;const pv=l53Prevu(k),nom=T[k].q?.trim()||n;
+  if(pv+30<cib){const best=S?S.slice(1).sort((a,b)=>b.libre-a.libre)[0]:null;
+   R.push({k:'tp'+k,ic:e,t:`${nom} : ${l53h(cib)} visées, ${l53h(pv)} prévues`,d:`Ton objectif est de ${l53h(cib)} par semaine, mais ton planning n’en contient que ${l53h(pv)}.${best&&best.libre>=60?` ${l53jr(best.d).replace(/^./,c=>c.toUpperCase())}, tu as environ ${l53h(best.libre)} de libre : c’est le bon moment pour un créneau.`:' Ajoute un ou deux créneaux, même courts : ils comptent.'}`,b:[['Ouvrir mon planning','l53go:planning']]})}}}catch(x){}
+ try{for(const f of (PR?.forms||[])){if(!f.ech)continue;const H=typeof fmHeures==='function'?fmHeures(f):+f.htot||0,reste=Math.max(0,H-(+f.fait||0));if(!reste)continue;
+  const fin=new Date(f.ech.length===7?f.ech+'-28T12:00':f.ech+'T12:00'),sem=(fin-new Date())/6048e5;if(sem<=0.5)continue;const besoin=reste/sem*60,pv=l53Prevu('formation');
+  if(besoin>pv+30)R.push({k:'fm'+(f.id||f.nom),ic:'🎓',t:`${f.nom} : il faut ${l53h(besoin)} par semaine`,d:`Pour finir avant le ${fin.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}, il reste ${Math.round(reste)} h, soit ${l53h(besoin)} par semaine. Ton planning en prévoit ${l53h(pv)}. Ajoute des créneaux, ou repousse un peu la date : les deux sont de bonnes solutions.`,b:[['Ouvrir mon planning','l53go:planning'],['Mes formations','l53go:aero']]})}}catch(x){}
+ const M=l53Marge();
+ try{if(M&&typeof epLire==='function'){const E=epLire().filter(o=>o.date&&o.cible);let eff=0;for(const o of E){const mo=epMois(o),r=Math.max(0,o.cible-epFait(o));if(mo)eff+=r/mo}
+  if(eff>50&&eff>M.m+20)R.push({k:'ep',ic:'🐷',t:`Épargne : ${l53e(eff)} par mois visés`,d:`Tes objectifs d’épargne demandent environ ${l53e(eff)} par mois. D’après tes comptes, il te reste en général ${l53e(Math.max(0,M.m))} par mois après tes dépenses et tes paiements prévus${M.peu?' (estimation sur peu de jours)':''}. Pour y arriver sereinement, tu peux repousser une date ou baisser un montant.`,b:[['Mes objectifs','l53go:obj']]})}}catch(x){}
+ try{if(M&&O.budget?.on){const b=typeof nb==='function'?nb(O.budget.e):+O.budget.e;if(b&&M.s+M.rec>b*1.15)R.push({k:'bu',ic:'💶',t:'Budget : ton rythme habituel le dépasse',d:`Ton budget est de ${l53e(b)} par mois. Sur les derniers mois, tes dépenses tournent plutôt autour de ${l53e(M.s+M.rec)}. Un budget plus réaliste, ou deux postes à réduire : regarde « Où part l’argent ».`,b:[['Mes finances','l53go:fin']]})}}catch(x){}
+ return R}
+
+// --- alertes d'écart dans Finances ---
+function l53Ecarts(){const R=[],vu=l53Vu();try{if(typeof comptes!=='function'||!comptes().length||typeof f2items!=='function')return R;
+ const P=f2P(),A=f2items(),pt=f2pointage(),I=f2internes(),t=new Date(),T=f2txs('tout').filter(x=>!I.has(x.id)&&f2type(f2cat(x).c)!=='int'),d100=iso(add(t,-100));
+ // 1. un paiement prévu a changé de montant
+ const der={};A.filter(x=>x.rec&&x.ops?.length===1&&x.dd<=iso(t)).forEach(x=>{if(!der[x.i]||der[x.i].dd<x.dd)der[x.i]=x});
+ for(const x of Object.values(der)){const v=x.payeB,p=+x.prevu||0;if(!p||v<=0)continue;const ec=v-p;if(Math.abs(ec)<Math.max(2,p*0.05))continue;const k='mt'+x.i+':'+Math.round(v*100);if(vu[k])continue;
+  R.push({k,ic:ec>0?'↗':'↘',t:`${esc(x.n)} : ${l53e2(v)} au lieu de ${l53e2(p)}`,d:`Le dernier prélèvement a ${ec>0?'augmenté':'baissé'} de ${l53e2(Math.abs(ec))}. Mets à jour le montant prévu pour que tes prévisions restent justes.`,b:[['Mettre à jour','l53mt:'+x.i+':'+v.toFixed(2)],['Ignorer','l53x']]})}
+ // 2. un nouveau paiement qui revient chaque mois
+ const G={};T.filter(x=>x.a<0&&x.d>=d100&&!pt.op.has(x.id)&&!pt.op.has(x.id+'#d')).forEach(x=>{const c=f2cle(x);if(c)(G[c]=G[c]||[]).push(x)});
+ const noms=(P.apayer||[]).map(x=>f2norm(x.n));
+ for(const [c,L] of Object.entries(G)){if(L.length<2||L.length>4)continue;L.sort((a,b)=>a.d<b.d?-1:1);const mo=new Set(L.map(x=>x.d.slice(0,7)));if(mo.size<L.length)continue;
+  const m=L.reduce((s,x)=>s-x.a,0)/L.length;if(m<3||L.some(x=>Math.abs(-x.a-m)>m*0.15))continue;let ok=true;for(let i=1;i<L.length;i++){const j=(new Date(L[i].d)-new Date(L[i-1].d))/864e5;if(j<25||j>36)ok=false}if(!ok)continue;
+  if(L[0].d<iso(add(t,-80)))continue;const mots=c.split(' ').filter(w=>w.length>=4);if(noms.some(n=>mots.some(w=>n.includes(w))))continue;const k='ab'+c;if(vu[k])continue;const z=L[L.length-1],nom=f2propre(z);
+  R.push({k,ic:'🔁',t:`Nouveau paiement mensuel : ${esc(nom)}`,d:`${l53e2(m)} prélevés ${L.length} mois de suite, vers le ${+z.d.slice(8)} du mois. C’est un nouvel abonnement ? Ajoute-le à tes paiements prévus, ou résilie-le s’il ne te sert plus.`,b:[['Ajouter aux paiements prévus','l53ab:'+encodeURIComponent(nom)+':'+m.toFixed(2)+':'+(+z.d.slice(8))+':'+(z.acc?.pro?1:0)],['Ignorer','l53x']]})}
+ // 3. une dépense plus élevée que d'habitude
+ const d10=iso(add(t,-10));for(const x of T.filter(x=>x.a<=-80&&x.d>=d10&&!pt.op.has(x.id))){const c=f2cat(x).c,k='dp'+x.id;if(vu[k]||/^recette/i.test(c))continue;
+  const H=T.filter(y=>y.id!==x.id&&y.a<0&&y.d>=d100&&y.d<x.d&&f2cat(y).c===c),moy=H.length?H.reduce((s,y)=>s-y.a,0)/H.length:0;
+  if(H.length>=3&&-x.a>moy*2.5)R.push({k,ic:'🔎',t:`Dépense plus haute que d’habitude : ${l53e2(-x.a)}`,d:`${esc(f2propre(x))}, le ${new Date(x.d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}, en « ${esc(c.replace(/^[^:]*:\s*/,''))} ». D’habitude, c’est plutôt ${l53e(moy)}. Si c’est prévu, tout va bien.`,b:[['C’est normal','l53x']]});
+  else if(H.length<3&&-x.a>=300)R.push({k,ic:'🔎',t:`Grosse dépense : ${l53e2(-x.a)}`,d:`${esc(f2propre(x))}, le ${new Date(x.d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}. Vérifie qu’elle est bien prévue dans ton budget du mois.`,b:[['C’est normal','l53x']]})}
+ }catch(x){console.error(x)}return R.slice(0,5)}
+
+// --- carte commune ---
+function l53Carte(x){return`<div class="l53i" data-l53k="${esc(x.k)}"><span class="l53ic" aria-hidden="true">${x.ic}</span><div><b>${x.t}</b><p>${x.d}</p>${x.b?.length?`<div class="l53b">${x.b.map(([l,a],j)=>`<button class="${j?'':'main'}" data-l53a="${esc(a)}">${l}</button>`).join('')}</div>`:''}</div></div>`}
+
+// --- bilan de la semaine, les trois univers ensemble ---
+function l53Liens(){const n=new Date(),T=[];try{const c=l53Cible(),Bon=[],Court=[];
+  for(let i=1;i<=28;i++){const d=add(n,-i),k=iso(d),sl=+hl?.[k]?.v?.sommeil||0;if(!sl||!days[k])continue;const G=Object.values(calc(d,d).by).filter(x=>x.c==='formation'||x.c==='sport'),p=G.reduce((s,x)=>s+x.p,0),r=G.reduce((s,x)=>s+Math.min(x.m,x.p),0);if(p<30)continue;(sl>=c-0.25?Bon:Court).push(r/p)}
+  const m=L=>L.reduce((s,x)=>s+x,0)/L.length;if(Bon.length>=3&&Court.length>=3&&m(Bon)-m(Court)>=0.15)T.push(`😴 Après une bonne nuit, tu fais <b>${Math.round(m(Bon)*100)} %</b> de tes séances de sport et de formation, contre ${Math.round(m(Court)*100)} % après une nuit courte.`)}catch(x){}
+ try{if(typeof TX!=='undefined'&&typeof f2txs==='function'){const I=f2internes(),dep={};f2txs('perso').forEach(x=>{if(x.a<0&&!I.has(x.id)&&f2type(f2cat(x).c)!=='int'&&f2type(f2cat(x).c)!=='charge')dep[x.d]=(dep[x.d]||0)-x.a});
+  const Bas=[],Ok=[];for(let i=1;i<=42;i++){const k=iso(add(n,-i)),f=days?.[k]?.forme;if(!f)continue;(f==='bas'?Bas:Ok).push(dep[k]||0)}
+  const m=L=>L.reduce((s,x)=>s+x,0)/L.length;if(Bas.length>=3&&Ok.length>=5&&m(Bas)>m(Ok)*1.4&&m(Bas)-m(Ok)>=10)T.push(`💳 Les jours où tu n’es pas en forme, tu dépenses en moyenne <b>${l53e(m(Bas)-m(Ok))} de plus</b>. Bon à savoir : ces jours-là, une petite pause avant d’acheter aide.`)}}catch(x){}
+ return T}
+function l53Bilan(){const t=new Date(),a=mon(t),O=PR?.obj||{};let S={par:{}};try{S=objSemaine()}catch(x){}
+ const L=[],q=[];try{if(S.par.sport)q.push(`${l53h(S.par.sport)} de sport`);if(S.som)q.push(`${hS(S.som)} de sommeil en moyenne`);let bas=0;for(let i=0;i<7;i++){const D=days?.[iso(add(a,i))];if(D?.forme==='bas'||D?.mini)bas++}if(bas)q.push(`${bas} journée${bas>1?'s':''} allégée${bas>1?'s':''}`);
+  const o=calc(a,t);if(o.p)q.unshift(`${o.pc} % de ton programme réalisé`)}catch(x){}
+ L.push(['q','Quotidien',q.length?q.join(' · '):'Note ta journée pour voir ton bilan ici.']);
+ const f=[];try{if(typeof f2txs==='function'&&typeof comptes==='function'&&comptes().length){const I=f2internes(),d7=iso(add(t,-6)),s7=f2txs('perso').filter(x=>x.a<0&&x.d>=d7&&!I.has(x.id)&&f2type(f2cat(x).c)!=='int').reduce((s,x)=>s-x.a,0),h=f2habit('perso');
+  f.push(`${l53e(s7)} dépensés en 7 jours${h.s?` (d’habitude ${l53e(h.s*7)})`:''}`);const j7=iso(add(t,7)),A=f2items().filter(x=>!x.pro&&x.reste>0.5&&x.dd<=j7);if(A.length)f.push(`${l53e(A.reduce((s,x)=>s+x.reste,0))} à payer d’ici 7 jours`);const E=l53Ecarts().length;if(E)f.push(`${E} écart${E>1?'s':''} à regarder`)}
+  else if(O.budget?.on&&S.dep)f.push(`${l53e(S.dep)} dépensés ce mois`)}catch(x){}
+ L.push(['f','Finances',f.length?f.join(' · '):'Connecte ou importe tes comptes pour relier ton budget.']);
+ const v=[];try{const T=PR?.tps||{},c=(+T.formation?.h||0)*60;if(S.par.formation||c)v.push(`${l53h(S.par.formation||0)} de formation${c?' sur '+l53h(c)+' visées':''}`);const F=PR?.forms||[];if(F.length)v.push(`${F.length} formation${F.length>1?'s':''} en cours`)}catch(x){}
+ L.push(['a','Avenir',v.length?v.join(' · '):'Ajoute une formation ou fais ton bilan « Mon avenir face à l’IA ».']);
+ const lien=l53Liens(),C=l53Contra().filter(x=>!l53Vu()[x.k]).slice(0,3),B=l53Bouclier();
+ return`<section class="bx l53" id="l53b"><h2>Ta semaine, tout relié</h2><div class="l53u">${L.map(([k,n,tx])=>`<div class="l53r ${k}"><b>${n}</b><span>${tx}</span></div>`).join('')}</div>
+ ${lien.length?`<h3 class="l53h">Ce que ta semaine montre</h3>${lien.map(x=>`<p class="l53p">${x}</p>`).join('')}`:''}
+ ${B||C.length?`<h3 class="l53h">Ce qu’Olliva te propose</h3>${[B,...C].filter(Boolean).map(l53Carte).join('')}`:'<p class="l53p">Tes objectifs, ton agenda et ton budget vont dans le même sens. Continue comme ça.</p>'}
+ <div class="act" style="margin:10px 0 0"><button data-l53a="l53te">Avant de m’engager : je vérifie</button></div>
+ <p class="hint" style="margin:8px 0 0">Calculé sur ton téléphone, à partir de ton planning, de tes notes et de tes comptes.</p></section>`}
+
+// --- test avant engagement (formation, abonnement, achat) ---
+function l53Test(){let d=document.getElementById('te53');if(!d){document.body.insertAdjacentHTML('beforeend','<dialog id="te53" aria-labelledby="te53h"></dialog>');d=document.getElementById('te53')}
+ d.innerHTML=`<form method="dialog" class="te53"><h2 id="te53h">Avant de m’engager</h2><p class="hint">Une formation, un abonnement, une activité ? Olliva regarde ton budget et ton temps libre, et te dit si c’est le bon moment.</p>
+ <label>Quoi ?<input id="te-n" placeholder="Ex. : salle de sport, formation d’anglais" maxlength="60"></label>
+ <div class="te53l"><label>Coût (€)<input id="te-c" type="number" inputmode="decimal" min="0" placeholder="0"></label><label>Paiement<select id="te-p"><option value="m">par mois</option><option value="u">une seule fois</option></select></label></div>
+ <div class="te53l"><label>Temps par semaine (h)<input id="te-h" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0"></label><label>Pendant (mois)<input id="te-d" type="number" inputmode="numeric" min="1" placeholder="3"></label></div>
+ <div id="te-r" aria-live="polite"></div><div class="act"><button value="x">Fermer</button><button class="main" id="te-go" value="" type="button">Vérifier</button></div></form>`;
+ d.showModal();d.querySelector('#te-n').focus()}
+function l53Verdict(){const v=id=>document.getElementById(id)?.value,c=Math.max(0,+String(v('te-c')||0).replace(',','.')),pm=v('te-p'),h=Math.max(0,+String(v('te-h')||0).replace(',','.')),mo=Math.max(1,+v('te-d')||1),n=(v('te-n')||'').trim()||'Ce projet';
+ const M=l53Marge(),D=l53Dispo(),O=[],P=[];let ok=0,ko=0,inc=0;
+ if(c>0){if(pm==='m'){if(M){const r=M.m-c;if(r>=Math.max(50,M.e*0.05)){ok++;O.push(`💶 Budget : après ${l53e(c)} par mois, il te resterait environ <b>${l53e(r)}</b> de marge par mois.`)}else if(r>=0){inc++;O.push(`💶 Budget : c’est possible, mais serré. Il te resterait environ ${l53e(r)} par mois.`);P.push('Repère une dépense à réduire du même montant')}else{ko++;O.push(`💶 Budget : il te manquerait environ <b>${l53e(-r)} par mois</b> d’après tes dépenses habituelles.`);P.push(`Trouve ${l53e(-r)} d’économies par mois, ou attends une meilleure période`)}}else{inc++;O.push('💶 Budget : je ne connais pas encore tes revenus et tes dépenses. Connecte ou importe tes comptes pour un avis précis.')}}
+  else{if(D){const r=D.d-c;if(r>=200){ok++;O.push(`💶 Budget : après ${l53e(c)}, il te resterait ${l53e(r)} sur tes comptes perso, paiements des 30 prochains jours compris.`)}else if(r>=0){inc++;O.push(`💶 Budget : possible, mais il ne te resterait que ${l53e(r)} après tes paiements des 30 prochains jours.`);P.push('Garde une petite réserve pour les imprévus')}else{ko++;O.push(`💶 Budget : il manquerait <b>${l53e(-r)}</b> après tes paiements des 30 prochains jours.`);P.push('Paie en plusieurs fois, ou mets de côté pendant quelques semaines')}}else{inc++;O.push('💶 Budget : connecte ou importe tes comptes pour que je puisse vérifier.')}}
+  if(pm==='m'&&mo>1)O.push(`Au total, sur ${mo} mois : ${l53e(c*mo)}.`)}
+ if(h>0){const S=l53Semaine(),lib=S.reduce((s,x)=>s+x.libre,0),bes=Object.entries(PR?.tps||{}).reduce((s,[k,o])=>s+Math.max(0,(+o?.h||0)*60-l53Prevu(k)),0),r=lib-bes-h*60;
+  if(!l53Items(new Date()).length&&!(plan?.items||[]).length){inc++;O.push('⏱️ Temps : remplis ton planning pour que je puisse vérifier ton temps libre.')}
+  else if(r>=180){ok++;const best=S.slice(1).sort((a,b)=>b.libre-a.libre).slice(0,2).map(x=>l53jr(x.d));O.push(`⏱️ Temps : tu as environ <b>${l53h(lib)}</b> de libre sur 7 jours. ${h} h par semaine y trouvent leur place, par exemple le ${best.join(' et le ')}.`)}
+  else if(r>=0){inc++;O.push(`⏱️ Temps : possible, mais ta semaine serait bien remplie (il resterait ${l53h(r)} de libre).`);P.push('Commence avec moins d’heures, puis augmente')}
+  else{ko++;O.push(`⏱️ Temps : avec tes objectifs actuels, il te manquerait environ <b>${l53h(-r)} par semaine</b>.`);P.push('Libère un créneau dans ton planning, ou baisse un autre objectif pendant cette période')}}
+ if(!c&&!h)return'<p class="l53p">Indique au moins un coût ou un temps par semaine.</p>';
+ const[ic,ti,cl]=ko?['🟠','Pas encore le bon moment, ou à ajuster','ko']:inc?['🟡','Faisable en ajustant','inc']:['🟢','Faisable','ok'];
+ return`<div class="te53r ${cl}"><b>${ic} ${esc(n)} : ${ti}</b>${O.map(x=>`<p>${x}</p>`).join('')}${P.length?`<p><b>Pour y arriver :</b></p><ul>${P.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<p class="hint">Une aide pour décider, d’après tes habitudes. C’est toi qui choisis.</p></div>`}
+
+// --- affichage dans les pages ---
+function l53Scan(){if(typeof tab==='undefined')return;const V=document.getElementById('v');if(!V)return;
+ if(tab==='bilan'&&!V.querySelector('#l53b')){const h=l53Bilan(),o=V.querySelector(':scope>section');o?o.insertAdjacentHTML('beforebegin',h):V.insertAdjacentHTML('afterbegin',h)}
+ if(tab==='jour'&&!V.querySelector('#l53j')){const vu=l53Vu(),B=l53Bouclier(),C=l53Contra().filter(x=>!vu[x.k]&&!vu[x.k+':'+iso(new Date())]);const L=[B&&!vu[B.k]?B:null,...C.slice(0,B&&!vu[B.k]?0:1)].filter(Boolean);
+  if(L.length){const h=`<section class="bx l53" id="l53j"><h2>Olliva relie tes univers</h2>${L.map(l53Carte).join('')}</section>`,f=V.querySelector('.forme')||V.querySelector('.cj');f?f.insertAdjacentHTML('afterend',h):V.insertAdjacentHTML('afterbegin',h)}}
+ if(tab==='fin'&&typeof uHub!=='undefined'&&!uHub&&V.querySelector(':scope>.f2')&&!V.querySelector('#l53f')){const E=l53Ecarts();if(E.length){const h=`<div class="l53 l53f" id="l53f"><h3 class="f2h">Écarts à regarder</h3>${E.map(l53Carte).join('')}</div>`,a=V.querySelector('.f2hero');a?a.insertAdjacentHTML('afterend',h):V.querySelector('.f2')?.insertAdjacentHTML('afterbegin',h)}}
+ if(tab==='aero'&&!V.querySelector('#l53a')){const C=l53Contra().filter(x=>/^(fm|tpformation)/.test(x.k)&&!l53Vu()[x.k]);const h=`<div class="l53 l53a" id="l53a">${C.map(l53Carte).join('')}<div class="act" style="margin:0 0 12px"><button data-l53a="l53te">Avant de m’engager dans une formation : je vérifie</button></div></div>`,f=V.querySelector('.fm');f?f.insertAdjacentHTML('afterend',h):V.insertAdjacentHTML('beforeend',h)}}
+function l53Refaire(){document.querySelectorAll('#l53b,#l53j,#l53f,#l53a').forEach(e=>e.remove());l53Scan()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-l53a]');if(!b)return;e.preventDefault();const a=b.dataset.l53a,k=b.closest('[data-l53k]')?.dataset.l53k;
+ if(a==='l53x'){if(k)l53Masquer(k.startsWith('bq')||k.startsWith('tp')?k+(k.startsWith('tp')?':'+iso(new Date()):''):k);return l53Refaire()}
+ if(a==='l53bq'){saveDay(iso(new Date()),x=>{x.forme='bas';delete x.mini});if(typeof note==='function')note('Journée allégée. Prends soin de toi.');if(typeof draw==='function')draw();return setTimeout(l53Refaire,50)}
+ if(a==='l53te')return l53Test();
+ if(a.startsWith('l53go:')){const g=a.slice(6);if(g==='obj'&&typeof uHub!=='undefined'){uHub='obj';return uHash('fin')}return typeof uHash==='function'?uHash(g):(location.hash=g)}
+ if(a.startsWith('l53mt:')){const[,i,v]=a.split(':');f2save(p=>{if(p.apayer?.[+i])p.apayer[+i].prevu=+v});l53Masquer(k);if(typeof note==='function')note('Montant prévu mis à jour.');if(typeof f2re==='function')f2re();return setTimeout(l53Refaire,50)}
+ if(a.startsWith('l53ab:')){const[,n,m,j,pro]=a.split(':');const ym=iso(new Date()).slice(0,7);f2save(p=>{p.apayer=[...(p.apayer||[]),{n:decodeURIComponent(n).slice(0,40),prevu:+m,rec:1,jour:+j,dep:ym,t:'Charge',pro:+pro}]});l53Masquer(k);if(typeof note==='function')note('Ajouté à tes paiements prévus.');if(typeof f2re==='function')f2re();return setTimeout(l53Refaire,50)}});
+document.addEventListener('click',e=>{if(e.target.id!=='te-go')return;e.preventDefault();const r=document.getElementById('te-r');if(r)r.innerHTML=l53Verdict()});
+setTimeout(()=>{let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()=>{t=0;try{l53Scan()}catch(x){console.error(x)}})}).observe(document.body,{childList:true,subtree:true})},650);
 
 // ---------- Notifications : style (silencieuses par défaut), heures calmes ----------
 function ntCfg(){let o={};try{o=JSON.parse(JSON.parse(Native.all()).notif||'{}')}catch{}return{style:'calme',depSon:false,nuit:false,de:'22:00',a:'07:00',...o}}

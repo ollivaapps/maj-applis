@@ -1,5 +1,5 @@
 // Olliva (iPhone) : la page vient d'abord d'internet (toujours à jour), sinon de la copie gardée sur le téléphone.
-const V='olliva-52';
+const V='olliva-53';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(['./','index.html','manifest.json','icone-180.png','icone-192.png','f/b4.woff2','f/b5.woff2','f/b6.woff2','f/c7.woff2','f/mr.woff2'])))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==location.origin)return;
